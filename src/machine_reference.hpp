@@ -1,5 +1,6 @@
 #pragma once
 #include "core.hpp"
+#include "socket_platform.hpp"
 #include <string_view>
 namespace copycat::machine {
 // 004071C9..004072A0: empty InputBox result exits; nonempty text
@@ -12,7 +13,8 @@ inline InputGate original_input_gate(std::string_view input) {
 }
 // Deliberately stricter native reconstruction (never send to broadcast).
 inline bool usable_address(const std::string& ip) {
-    return valid_ip(ip) && ip!="255.255.255.255";
+    const auto resolved=socket_platform::resolve_ipv4(ip);
+    return resolved && *resolved!="255.255.255.255";
 }
 enum class AddResult { added, invalid, duplicate, full };
 inline AddResult add_result(const std::vector<Peer>& peers,const std::string& ip) {

@@ -1,5 +1,8 @@
 #pragma once
 #include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
 #ifdef _WIN32
 #include "win32_ansi.hpp"
 #else
@@ -7,6 +10,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <netdb.h>
 #include <poll.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -40,6 +44,28 @@ inline int send_bytes(Socket s,const char* data,int count){return static_cast<in
 inline bool finish(Socket s){return shutdown(s,SHUT_WR)==0;}
 inline std::uint32_t ticks(){return static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());}
 #endif
+inline std::optional<std::string> resolve_ipv4(std::string_view address) {
+    in_addr numeric{};
+    std::string input(address);
+    if (inet_pton(AF_INET,input.c_str(),&numeric)==1) {
+        char text[INET_ADDRSTRLEN]{};
+        if (inet_ntop(AF_INET,&numeric,text,sizeof(text))) return std::string(text);
+        return {};
+    }
+    addrinfo hints{};hints.ai_family=AF_INET;hints.ai_socktype=SOCK_STREAM;
+    addrinfo* result=nullptr;
+    if (getaddrinfo(input.c_str(),nullptr,&hints,&result)!=0)return {};
+    std::optional<std::string> resolved;
+    for (auto* entry=result;entry;entry=entry->ai_next) {
+        const auto* peer=reinterpret_cast<const sockaddr_in*>(entry->ai_addr);
+        char text[INET_ADDRSTRLEN]{};
+        if (inet_ntop(AF_INET,&peer->sin_addr,text,sizeof(text))) {
+            resolved=std::string(text);break;
+        }
+    }
+    freeaddrinfo(result);
+    return resolved;
+}
 struct Ready {bool failed=false,read=false,write=false,error=false;};
 inline Ready readiness(Socket s,bool want_read,bool want_write){
 #ifdef _WIN32

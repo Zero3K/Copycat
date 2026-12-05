@@ -9,6 +9,7 @@ int main(){
     assert(!usable_address("."));assert(!usable_address("999.1.1.1"));
     assert(!usable_address("255.255.255.255"));assert(!usable_address("1.2.3.04"));
     assert(usable_address("192.168.1.2"));
+    assert(usable_address("localhost"));
     std::vector<Peer> p{{"192.168.1.2","host","Ready",true},{"192.168.1.3",""}};
     assert(add_result(p,"192.168.1.2")==AddResult::duplicate);
     assert(add_result(p,"192.168.1.4")==AddResult::added);

@@ -135,7 +135,9 @@ void add_peer(){
     if(peers.size()>=1024){MessageBoxA(win,"The mirror list is full.","Copycat",MB_ICONWARNING);return;}
     auto input=win32::prompt_machine(win,peers);if(!input||closing||!ui_ready)return;
     std::string ip=std::move(*input);
-    if(!machine::usable_address(ip))return;
+    const auto address=socket_platform::resolve_ipv4(ip);
+    if(!address||*address=="255.255.255.255")return;
+    ip=*address;
     read_checks();if(known(peers,ip)){MessageBoxA(win,"The IP address already exists in the list.","Copycat",MB_OK);return;}
     if(peers.size()>=1024)return;Peer p{ip,"",timestamp_status(machine::added_status),false};if(Button_GetCheck(autohost)==BST_CHECKED)resolve(p);peers.push_back(p);refresh(ip);
 }
