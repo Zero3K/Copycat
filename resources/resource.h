@@ -1,0 +1,2 @@
+#define IDD_ADD_MACHINE 102
+#define IDC_MACHINE_IP 1001

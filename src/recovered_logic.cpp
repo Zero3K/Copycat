@@ -1,0 +1,11 @@
+// Compilation unit for the consolidated semantic reference headers.
+#include "form_io_reference.hpp"
+#include "timer_reference.hpp"
+#include "network_reference.hpp"
+#include "form_reference.hpp"
+#include "diagnostics_reference.hpp"
+#include "machine_reference.hpp"
+#include "lifecycle_reference.hpp"
+#include "tray_lifecycle_original.hpp"
+#include "lookup_flow_reference.hpp"
+#include "registry_decode.hpp"

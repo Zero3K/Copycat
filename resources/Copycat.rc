@@ -1,0 +1,14 @@
+101 ICON "Copycat.ico"
+
+#include <windows.h>
+#include "resource.h"
+IDD_ADD_MACHINE DIALOGEX 0, 0, 230, 75
+STYLE DS_MODALFRAME | DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Add Clipboard Mirror"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT "Enter the IP Address of machine to connect to:", -1, 8, 8, 214, 10
+    EDITTEXT IDC_MACHINE_IP, 8, 22, 214, 14, ES_AUTOHSCROLL
+    DEFPUSHBUTTON "OK", IDOK, 115, 51, 50, 14
+    PUSHBUTTON "Cancel", IDCANCEL, 172, 51, 50, 14
+END
