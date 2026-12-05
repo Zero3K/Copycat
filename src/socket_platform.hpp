@@ -52,6 +52,7 @@ inline std::optional<std::string> resolve_ipv4(std::string_view address) {
         if (inet_ntop(AF_INET,&numeric,text,sizeof(text))) return std::string(text);
         return {};
     }
+    if (!input.empty()&&input.find_first_not_of("0123456789.")==std::string::npos)return {};
     addrinfo hints{};hints.ai_family=AF_INET;hints.ai_socktype=SOCK_STREAM;
     addrinfo* result=nullptr;
     if (getaddrinfo(input.c_str(),nullptr,&hints,&result)!=0)return {};
