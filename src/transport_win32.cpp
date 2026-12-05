@@ -53,11 +53,12 @@ void Transport::send_more(Socket s,const Hooks& hooks){
     }
 }
 void Transport::send_to(const Peer& p,const std::string& text,const Hooks& hooks,unsigned short remote_port){
-    if(listener==sp::invalid||busy()||full()||!transport_policy::valid_payload(text)||!valid_ip(p.ip)||!hooks.may_send(p.ip))return;
+    const auto address=sp::resolve_ipv4(p.ip);
+    if(listener==sp::invalid||busy()||full()||!transport_policy::valid_payload(text)||!address||*address=="255.255.255.255"||!hooks.may_send(p.ip))return;
     Socket s=socket(AF_INET,SOCK_STREAM,IPPROTO_TCP);
     if(s==sp::invalid){hooks.status(p.ip,"Send Error");return;}
     if(!sp::nonblocking(s)){sp::close(s);hooks.status(p.ip,"Send Error");return;}
-    sockaddr_in a{};a.sin_family=AF_INET;a.sin_port=htons(remote_port);a.sin_addr.s_addr=inet_addr(p.ip.c_str());
+    sockaddr_in a{};a.sin_family=AF_INET;a.sin_port=htons(remote_port);inet_pton(AF_INET,address->c_str(),&a.sin_addr);
     Connection c{};c.outgoing=true;c.connecting=true;c.ip=p.ip;c.data=text;c.born=sp::ticks();
     connections.emplace(s,std::move(c));hooks.status(p.ip,"Connecting");
     if(connect(s,reinterpret_cast<sockaddr*>(&a),sizeof(a))==0){connections.at(s).connecting=false;return;}
